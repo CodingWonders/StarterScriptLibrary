@@ -1,0 +1,31 @@
+Language: Batch
+Name: Preload application installs on WinGet
+Description: Installs applications via WinGet.
+Customizable: Yes
+@ECHO OFF
+
+REM This script automates the installation of applications. To preload applications,
+REM specify the relevant IDs in the following variable. You can search for an application
+REM by running winget search <application>
+SET APPLICATIONIDS=
+
+REM leave the rest of the script as is
+
+SET "WINGETPATH=%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe"
+IF NOT EXIST "%WINGETPATH%" GOTO END
+
+IF NOT DEFINED APPLICATIONIDS GOTO END
+
+FOR %%A IN (%APPLICATIONIDS%) DO CALL :INSTALL "%%A"
+
+GOTO END
+
+:INSTALL
+REM installs an application given its ID
+ECHO Installing application "%~1"...
+"%WINGETPATH%" install -e "%~1" --source winget --accept-source-agreements --accept-package-agreements
+IF %ERRORLEVEL% EQU 0 ( ECHO Application installation succeeded. ) ELSE ( ECHO Application install failed. )
+EXIT /B %ERRORLEVEL%
+
+:END
+EXIT /B
